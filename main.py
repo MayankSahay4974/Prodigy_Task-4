@@ -1,21 +1,27 @@
 import pandas as pd
 import os
 
-# Path relative to your Task-4 folder
 DATA_PATH = os.path.join('dataset', 'twitter_training.csv')
 
 def load_data():
-    """Loads the dataset and assigns proper column names."""
-    if not os.path.exists(DATA_PATH):
-        raise FileNotFoundError(f"File not found at {DATA_PATH}")
-    
-    # The dataset has no headers, so we define them manually
     cols = ['TweetID', 'Entity', 'Sentiment', 'Tweet_Content']
     df = pd.read_csv(DATA_PATH, names=cols, header=None)
+    return df
+
+def clean_data(df):
+    """Removes nulls and duplicates."""
+    initial_count = len(df)
     
-    print(f"Data Loaded. Shape: {df.shape}")
-    print(df.head())
+    # Drop rows where the Tweet Content is missing
+    df = df.dropna(subset=['Tweet_Content'])
+    
+    # Drop duplicate rows (if any)
+    df = df.drop_duplicates()
+    
+    print(f"Cleaning Complete. Dropped {initial_count - len(df)} rows.")
+    print(f"Sentiment distribution:\n{df['Sentiment'].value_counts()}")
     return df
 
 if __name__ == "__main__":
     df = load_data()
+    df_clean = clean_data(df)
